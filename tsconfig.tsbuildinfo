@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/types.ts","./src/components/readerview.tsx","./src/components/vocabview.tsx","./src/components/wordinspectorbar.tsx","./src/data/book.ts","./src/data/helpers.ts","./src/data/chapters/carochinha.ts","./src/data/chapters/fables.ts","./src/utils/speech.ts","./src/utils/storage.ts"],"version":"5.7.3"}
