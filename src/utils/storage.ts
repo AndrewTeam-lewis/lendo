@@ -1,13 +1,15 @@
 import type { SavedVocabItem } from '../types';
 
 const VOCAB_KEY = 'lendo_pt_vocab_v1';
-const PREFS_KEY = 'lendo_pt_prefs_v1';
+const PREFS_KEY = 'lendo_pt_prefs_v2';
+const LEGACY_PREFS_KEY = 'lendo_pt_prefs_v1';
 
 export type ThemeMode = 'paper' | 'sepia' | 'night';
 export type FontSize = 'sm' | 'md' | 'lg';
 
 export interface ReaderPrefs {
-  chapterId: string;
+  bookId: string;
+  chapterByBook: Record<string, string>;
   completedChapters: string[];
   theme: ThemeMode;
   fontSize: FontSize;
@@ -36,20 +38,36 @@ export function saveVocab(items: SavedVocabItem[]): void {
   }
 }
 
-export function loadPrefs(defaultChapterId: string): ReaderPrefs {
+export function loadPrefs(
+  defaultBookId: string,
+  defaultChapterId: string,
+): ReaderPrefs {
   const defaults: ReaderPrefs = {
-    chapterId: defaultChapterId,
+    bookId: defaultBookId,
+    chapterByBook: { [defaultBookId]: defaultChapterId },
     completedChapters: [],
     theme: 'paper',
     fontSize: 'md',
   };
 
   try {
-    const raw = localStorage.getItem(PREFS_KEY);
+    const raw =
+      localStorage.getItem(PREFS_KEY) ?? localStorage.getItem(LEGACY_PREFS_KEY);
     if (!raw) return defaults;
-    const parsed = JSON.parse(raw) as Partial<ReaderPrefs>;
+    const parsed = JSON.parse(raw) as Partial<ReaderPrefs> & {
+      chapterId?: string;
+    };
+
+    const chapterByBook =
+      parsed.chapterByBook && typeof parsed.chapterByBook === 'object'
+        ? { ...defaults.chapterByBook, ...parsed.chapterByBook }
+        : {
+            [defaultBookId]: parsed.chapterId ?? defaultChapterId,
+          };
+
     return {
-      chapterId: parsed.chapterId ?? defaults.chapterId,
+      bookId: parsed.bookId ?? defaults.bookId,
+      chapterByBook,
       completedChapters: Array.isArray(parsed.completedChapters)
         ? parsed.completedChapters
         : defaults.completedChapters,
@@ -89,6 +107,8 @@ export function exportVocabCsv(items: SavedVocabItem[]): void {
     'Note',
     'Context (PT)',
     'Context (EN)',
+    'Book',
+    'Chapter',
     'Status',
   ];
   const rows = items.map((item) => [
@@ -99,6 +119,8 @@ export function exportVocabCsv(items: SavedVocabItem[]): void {
     item.note ?? '',
     item.contextPt,
     item.contextEn,
+    item.bookTitlePt ?? '',
+    item.chapterTitlePt,
     item.mastered ? 'Known' : 'Learning',
   ]);
   const csv = [header, ...rows]

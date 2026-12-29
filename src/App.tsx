@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Bookmark, Moon, Sun, Type } from 'lucide-react';
-import { starterBook } from './data/book';
+import { BookOpen, Bookmark, Library, Moon, Sun, Type } from 'lucide-react';
+import { libraryBooks } from './data/library';
 import type { SavedVocabItem } from './types';
 import {
   type FontSize,
@@ -10,10 +10,11 @@ import {
   savePrefs,
   saveVocab,
 } from './utils/storage';
+import { LibraryView } from './components/LibraryView';
 import { ReaderView } from './components/ReaderView';
 import { VocabView } from './components/VocabView';
 
-type AppTab = 'read' | 'vocab';
+type AppTab = 'library' | 'read' | 'vocab';
 
 const FONT_ORDER: FontSize[] = ['sm', 'md', 'lg'];
 const THEME_ORDER: ThemeMode[] = ['paper', 'sepia', 'night'];
@@ -21,7 +22,7 @@ const THEME_ORDER: ThemeMode[] = ['paper', 'sepia', 'night'];
 export function App() {
   const [tab, setTab] = useState<AppTab>('read');
   const [prefs, setPrefs] = useState(() =>
-    loadPrefs(starterBook.chapters[0].id),
+    loadPrefs(libraryBooks[0].id, libraryBooks[0].chapters[0].id),
   );
   const [vocab, setVocab] = useState<SavedVocabItem[]>(() => loadVocab());
 
@@ -38,17 +39,36 @@ export function App() {
     document.documentElement.dataset.fontsize = prefs.fontSize;
   }, [prefs.theme, prefs.fontSize]);
 
-  const activeChapter = useMemo(() => {
+  const activeBook = useMemo(() => {
     return (
-      starterBook.chapters.find((c) => c.id === prefs.chapterId) ??
-      starterBook.chapters[0]
+      libraryBooks.find((b) => b.id === prefs.bookId) ?? libraryBooks[0]
     );
-  }, [prefs.chapterId]);
+  }, [prefs.bookId]);
+
+  const activeChapter = useMemo(() => {
+    const savedChapterId = prefs.chapterByBook[activeBook.id];
+    return (
+      activeBook.chapters.find((c) => c.id === savedChapterId) ??
+      activeBook.chapters[0]
+    );
+  }, [activeBook, prefs.chapterByBook]);
 
   const vocabKeys = useMemo(() => new Set(vocab.map((v) => v.key)), [vocab]);
 
+  function handleOpenBook(bookId: string) {
+    setPrefs((prev) => ({ ...prev, bookId }));
+    setTab('read');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
   function handleSelectChapter(chapterId: string) {
-    setPrefs((prev) => ({ ...prev, chapterId }));
+    setPrefs((prev) => ({
+      ...prev,
+      chapterByBook: {
+        ...prev.chapterByBook,
+        [activeBook.id]: chapterId,
+      },
+    }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -109,17 +129,33 @@ export function App() {
     <div className="app-root">
       <header className="topbar">
         <div className="topbar-inner">
-          <div className="brand">
+          <button
+            type="button"
+            className="brand brand-btn"
+            onClick={() => setTab('library')}
+            title="Open Library"
+          >
             <span className="brand-mark" aria-hidden="true">
               L
             </span>
             <div className="brand-text">
               <span className="brand-name">Lendo</span>
-              <span className="brand-book">{starterBook.titlePt}</span>
+              <span className="brand-book">{activeBook.titlePt}</span>
             </div>
-          </div>
+          </button>
 
           <nav className="topbar-nav" aria-label="Main navigation">
+            <button
+              type="button"
+              className={`nav-tab ${
+                tab === 'library' ? 'nav-tab--active' : ''
+              }`}
+              onClick={() => setTab('library')}
+            >
+              <Library size={16} />
+              <span>Library</span>
+              <span className="nav-badge">{libraryBooks.length}</span>
+            </button>
             <button
               type="button"
               className={`nav-tab ${tab === 'read' ? 'nav-tab--active' : ''}`}
@@ -134,7 +170,7 @@ export function App() {
               onClick={() => setTab('vocab')}
             >
               <Bookmark size={16} />
-              <span>Vocabulary</span>
+              <span>Vocab</span>
               {vocab.length > 0 && (
                 <span className="nav-badge">{vocab.length}</span>
               )}
@@ -165,12 +201,23 @@ export function App() {
       </header>
 
       <main className="main-content">
-        {tab === 'read' ? (
+        {tab === 'library' ? (
+          <LibraryView
+            books={libraryBooks}
+            activeBookId={activeBook.id}
+            completedChapters={prefs.completedChapters}
+            vocabCount={vocab.length}
+            onOpenBook={handleOpenBook}
+          />
+        ) : tab === 'read' ? (
           <ReaderView
-            chapters={starterBook.chapters}
+            bookTitlePt={activeBook.titlePt}
+            bookAuthor={activeBook.author}
+            chapters={activeBook.chapters}
             activeChapter={activeChapter}
             completedChapters={prefs.completedChapters}
             vocabKeys={vocabKeys}
+            onOpenLibrary={() => setTab('library')}
             onSelectChapter={handleSelectChapter}
             onToggleChapterComplete={handleToggleChapterComplete}
             onToggleSaveWord={handleToggleSaveWord}

@@ -60,7 +60,8 @@ export function VocabView({
       return (
         item.pt.toLowerCase().includes(q) ||
         item.en.toLowerCase().includes(q) ||
-        item.lemma.toLowerCase().includes(q)
+        item.lemma.toLowerCase().includes(q) ||
+        (item.bookTitlePt ?? '').toLowerCase().includes(q)
       );
     });
   }, [items, filter, query]);
@@ -121,8 +122,8 @@ export function VocabView({
         <div>
           <h1 className="vocab-title">Vocabulary List</h1>
           <p className="vocab-subtitle">
-            {learningCount} learning · {knownCount} known · saved in this
-            browser
+            {learningCount} learning · {knownCount} known · shared across all
+            books
           </p>
         </div>
 
@@ -310,7 +311,10 @@ export function VocabView({
                         <p className="vocab-context-en">{item.contextEn}</p>
                       )}
                       <span className="vocab-chapter-tag">
-                        From: {item.chapterTitlePt}
+                        From:{' '}
+                        {item.bookTitlePt
+                          ? `${item.bookTitlePt} — ${item.chapterTitlePt}`
+                          : item.chapterTitlePt}
                       </span>
                     </div>
                   </li>

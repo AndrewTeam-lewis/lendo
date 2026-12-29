@@ -1,0 +1,9 @@
+{
+  "name": "Lendo — Portuguese Reader",
+  "short_name": "Lendo",
+  "description": "Interactive Brazilian Portuguese reader with tap-to-translate words, sentences, and a shared vocabulary list.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#faf7f0",
+  "theme_color": "#0f766e"
+}

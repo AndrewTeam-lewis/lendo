@@ -16,20 +16,26 @@ import { WordInspectorBar } from './WordInspectorBar';
 export type TapMode = 'word' | 'sentence';
 
 interface ReaderViewProps {
+  bookTitlePt: string;
+  bookAuthor: string;
   chapters: Chapter[];
   activeChapter: Chapter;
   completedChapters: string[];
   vocabKeys: Set<string>;
+  onOpenLibrary: () => void;
   onSelectChapter: (chapterId: string) => void;
   onToggleChapterComplete: (chapterId: string) => void;
   onToggleSaveWord: (item: Omit<SavedVocabItem, 'addedAt' | 'mastered'>) => void;
 }
 
 export function ReaderView({
+  bookTitlePt,
+  bookAuthor,
   chapters,
   activeChapter,
   completedChapters,
   vocabKeys,
+  onOpenLibrary,
   onSelectChapter,
   onToggleChapterComplete,
   onToggleSaveWord,
@@ -119,6 +125,7 @@ export function ReaderView({
       note: token.note,
       contextPt: sentenceToPtText(sentence),
       contextEn: sentence.en,
+      bookTitlePt,
       chapterTitlePt: activeChapter.titlePt,
     });
   }
@@ -132,6 +139,21 @@ export function ReaderView({
 
   return (
     <div className={`reader-shell ${selected ? 'reader-shell--with-dock' : ''}`}>
+      {/* Active book breadcrumb */}
+      <div className="reader-bookbar">
+        <button
+          type="button"
+          className="bookbar-back"
+          onClick={onOpenLibrary}
+        >
+          <ChevronLeft size={15} />
+          <span>All books</span>
+        </button>
+        <span className="bookbar-title">
+          {bookTitlePt} · <span className="bookbar-author">{bookAuthor}</span>
+        </span>
+      </div>
+
       {/* Chapter strip */}
       <nav className="chapter-strip" aria-label="Chapters">
         {chapters.map((chapter) => {

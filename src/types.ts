@@ -4,15 +4,15 @@ export interface WordToken {
   pt: string;
   /** Contextual English translation for this exact occurrence */
   en: string;
-  /** Dictionary / base form in Portuguese (e.g., infinitive for verbs, singular masculine for nouns/adjectives) */
+  /** Dictionary / base form in Portuguese */
   lemma: string;
-  /** Part of speech label (e.g., verb, noun, adj., adv., prep., pron., conj., expr.) */
+  /** Part of speech label */
   pos: string;
-  /** Optional short learner note (e.g., "past tense of achar (to find)") */
+  /** Optional short learner note */
   note?: string;
-  /** Optional punctuation immediately before the word (e.g., "— ", "“") */
+  /** Optional punctuation immediately before the word */
   lead?: string;
-  /** Optional punctuation immediately after the word (e.g., ",", ".", "?", "!”") */
+  /** Optional punctuation immediately after the word */
   trail?: string;
 }
 
@@ -34,13 +34,18 @@ export interface Chapter {
   number: number;
   titlePt: string;
   titleEn: string;
-  difficulty: 'Beginner' | 'Easy' | 'Intermediate';
+  difficulty: 'Beginner' | 'Easy' | 'Lower-Intermediate' | 'Intermediate';
   sourceNote: string;
   paragraphs: Paragraph[];
 }
 
+export type BookCategory = 'easy' | 'intermediate';
+
 export interface Book {
   id: string;
+  category: BookCategory;
+  levelLabel: string;
+  accentColor: string;
   titlePt: string;
   titleEn: string;
   author: string;
@@ -50,7 +55,6 @@ export interface Book {
 }
 
 export interface SavedVocabItem {
-  /** Normalized key based on lowercase lemma + lowercase en so duplicates merge cleanly */
   key: string;
   pt: string;
   en: string;
@@ -59,6 +63,7 @@ export interface SavedVocabItem {
   note?: string;
   contextPt: string;
   contextEn: string;
+  bookTitlePt?: string;
   chapterTitlePt: string;
   addedAt: number;
   mastered: boolean;
