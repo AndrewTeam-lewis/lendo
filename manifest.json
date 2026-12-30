@@ -1,9 +1,32 @@
 {
+  "id": "./",
   "name": "Lendo — Portuguese Reader",
   "short_name": "Lendo",
   "description": "Interactive Brazilian Portuguese reader with tap-to-translate words, sentences, and a shared vocabulary list.",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#faf7f0",
-  "theme_color": "#0f766e"
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
 }
