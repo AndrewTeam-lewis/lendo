@@ -16,6 +16,11 @@ import { VocabView } from './components/VocabView';
 
 type AppTab = 'library' | 'read' | 'vocab';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+}
+
 const FONT_ORDER: FontSize[] = ['sm', 'md', 'lg'];
 const THEME_ORDER: ThemeMode[] = ['paper', 'sepia', 'night'];
 
@@ -25,6 +30,41 @@ export function App() {
     loadPrefs(libraryBooks[0].id, libraryBooks[0].chapters[0].id),
   );
   const [vocab, setVocab] = useState<SavedVocabItem[]>(() => loadVocab());
+  const [offlineReady, setOfflineReady] = useState(false);
+  const [installPrompt, setInstallPrompt] =
+    useState<BeforeInstallPromptEvent | null>(null);
+
+  useEffect(() => {
+    const onBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setInstallPrompt(e as BeforeInstallPromptEvent);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+    };
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onInstalled);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.ready
+        .then(() => setOfflineReady(true))
+        .catch(() => {});
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onInstalled);
+    };
+  }, []);
+
+  async function handleInstallApp() {
+    if (!installPrompt) return;
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setInstallPrompt(null);
+    }
+  }
 
   useEffect(() => {
     savePrefs(prefs);
@@ -207,6 +247,9 @@ export function App() {
             activeBookId={activeBook.id}
             completedChapters={prefs.completedChapters}
             vocabCount={vocab.length}
+            offlineReady={offlineReady}
+            canInstall={installPrompt !== null}
+            onInstallApp={handleInstallApp}
             onOpenBook={handleOpenBook}
           />
         ) : tab === 'read' ? (

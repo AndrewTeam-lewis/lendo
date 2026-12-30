@@ -1,4 +1,4 @@
-import { BookOpen, CheckCircle2, ChevronRight } from 'lucide-react';
+import { BookOpen, CheckCircle2, ChevronRight, Download, WifiOff } from 'lucide-react';
 import type { Book } from '../types';
 import { countBookWords } from '../data/library';
 
@@ -7,6 +7,9 @@ interface LibraryViewProps {
   activeBookId: string;
   completedChapters: string[];
   vocabCount: number;
+  offlineReady: boolean;
+  canInstall: boolean;
+  onInstallApp: () => void;
   onOpenBook: (bookId: string) => void;
 }
 
@@ -15,6 +18,9 @@ export function LibraryView({
   activeBookId,
   completedChapters,
   vocabCount,
+  offlineReady,
+  canInstall,
+  onInstallApp,
   onOpenBook,
 }: LibraryViewProps) {
   const easyBooks = books.filter((b) => b.category === 'easy');
@@ -122,6 +128,28 @@ export function LibraryView({
             {vocabCount} shared vocabulary{' '}
             {vocabCount === 1 ? 'word' : 'words'} across all books
           </p>
+        </div>
+
+        <div className="library-status-actions">
+          {offlineReady && (
+            <span
+              className="offline-pill"
+              title="All books and translations are cached on this device for offline reading"
+            >
+              <WifiOff size={13} />
+              <span>Offline ready</span>
+            </span>
+          )}
+          {canInstall && (
+            <button
+              type="button"
+              className="action-btn action-btn--primary"
+              onClick={onInstallApp}
+            >
+              <Download size={15} />
+              <span>Install app</span>
+            </button>
+          )}
         </div>
       </header>
 
